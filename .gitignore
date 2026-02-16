@@ -1,0 +1,38 @@
+# === Secrets & credentials (NEVER commit these) ===
+.env
+.env.*
+!.env.example
+config.json
+*.key
+*.pem
+
+# === Python ===
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+dist/
+build/
+venv*/
+.venv/
+*.whl
+
+# === Generated output ===
+output/
+logs/
+*.mmd
+*.mp4
+
+# === IDE / OS ===
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# === Temp files ===
+tmpclaude-*
+nul

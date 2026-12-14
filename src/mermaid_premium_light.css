@@ -1,0 +1,216 @@
+/* FinViz Pipeline — Premium Light CSS for mmdc rendering */
+
+/* Global text and body styling */
+body {
+  font-family: 'Segoe UI', 'Inter', 'SF Pro Display', -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ============================================ */
+/*  FLOWCHART NODES                              */
+/* ============================================ */
+
+/* All node shapes — rounded, shadowed, refined */
+.node rect,
+.node polygon,
+.node circle,
+.node ellipse,
+.node .label-container {
+  rx: 12 !important;
+  ry: 12 !important;
+  filter: drop-shadow(0px 4px 12px rgba(0, 0, 0, 0.10));
+  stroke-width: 2px !important;
+}
+
+/* Decision diamonds */
+.node polygon {
+  filter: drop-shadow(0px 4px 10px rgba(0, 0, 0, 0.12));
+}
+
+/* Node text */
+.node .nodeLabel,
+.nodeLabel {
+  font-weight: 600 !important;
+  font-size: 14px !important;
+  letter-spacing: 0.02em;
+}
+
+/* ============================================ */
+/*  FLOWCHART LINKS / EDGES                     */
+/* ============================================ */
+
+.edgePath .path,
+.flowchart-link {
+  stroke-width: 2.5px !important;
+  stroke-linecap: round !important;
+  stroke-linejoin: round !important;
+}
+
+/* Edge labels */
+.edgeLabel {
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  padding: 4px 10px !important;
+  border-radius: 20px !important;
+}
+
+.edgeLabel rect {
+  rx: 10 !important;
+  ry: 10 !important;
+  opacity: 0.95 !important;
+}
+
+/* ============================================ */
+/*  SUBGRAPHS / CLUSTERS                        */
+/* ============================================ */
+
+.cluster rect {
+  rx: 16 !important;
+  ry: 16 !important;
+  stroke-width: 1.5px !important;
+  stroke-dasharray: none !important;
+  filter: drop-shadow(0px 2px 8px rgba(0, 0, 0, 0.06));
+}
+
+.cluster .nodeLabel,
+.cluster-label .nodeLabel {
+  font-size: 15px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* ============================================ */
+/*  SEQUENCE DIAGRAM                             */
+/* ============================================ */
+
+.actor {
+  rx: 10 !important;
+  ry: 10 !important;
+  filter: drop-shadow(0px 3px 10px rgba(0, 0, 0, 0.12));
+  stroke-width: 2px !important;
+}
+
+text.actor-label,
+.actor text {
+  font-weight: 600 !important;
+  font-size: 14px !important;
+}
+
+.messageLine0,
+.messageLine1 {
+  stroke-width: 2px !important;
+}
+
+.messageText {
+  font-size: 13px !important;
+  font-weight: 500 !important;
+}
+
+.activation0,
+.activation1,
+.activation2 {
+  rx: 4 !important;
+  ry: 4 !important;
+}
+
+.note rect {
+  rx: 8 !important;
+  ry: 8 !important;
+  filter: drop-shadow(0px 2px 6px rgba(0, 0, 0, 0.08));
+}
+
+.loopLine {
+  stroke-dasharray: 6 4 !important;
+  stroke-width: 1.5px !important;
+}
+
+/* ============================================ */
+/*  ER DIAGRAM                                   */
+/* ============================================ */
+
+.entityBox {
+  rx: 12 !important;
+  ry: 12 !important;
+  filter: drop-shadow(0px 4px 14px rgba(0, 0, 0, 0.10));
+  stroke-width: 2px !important;
+}
+
+.entityLabel {
+  font-weight: 700 !important;
+  font-size: 15px !important;
+  letter-spacing: 0.03em;
+}
+
+.attributeBoxOdd,
+.attributeBoxEven {
+  rx: 4 !important;
+  ry: 4 !important;
+}
+
+.relationshipLabel {
+  font-size: 12px !important;
+  font-weight: 600 !important;
+}
+
+.relationshipLine {
+  stroke-width: 2px !important;
+}
+
+/* ============================================ */
+/*  C4 DIAGRAM                                   */
+/* ============================================ */
+
+.person-man,
+.system,
+.container {
+  filter: drop-shadow(0px 4px 12px rgba(0, 0, 0, 0.12));
+}
+
+/* ============================================ */
+/*  STATE DIAGRAM                                */
+/* ============================================ */
+
+.stateGroup rect,
+.stateGroup circle,
+.statediagram-state rect {
+  rx: 12 !important;
+  ry: 12 !important;
+  filter: drop-shadow(0px 3px 10px rgba(0, 0, 0, 0.10));
+  stroke-width: 2px !important;
+}
+
+.state-title {
+  font-weight: 700 !important;
+  font-size: 14px !important;
+}
+
+.transition {
+  stroke-width: 2px !important;
+}
+
+/* ============================================ */
+/*  GENERAL SVG POLISH                           */
+/* ============================================ */
+
+svg {
+  font-family: 'Segoe UI', 'Inter', 'SF Pro Display', -apple-system, sans-serif !important;
+}
+
+/* Arrowheads */
+marker path {
+  fill: #475569 !important;
+}
+
+/* Title */
+text.title {
+  font-weight: 700 !important;
+  letter-spacing: 0.06em;
+}
+
+/* Tooltip styling */
+.mermaidTooltip {
+  font-family: 'Segoe UI', sans-serif !important;
+  border-radius: 8px !important;
+}

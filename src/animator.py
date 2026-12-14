@@ -228,7 +228,7 @@ class Animator:
                                 theme: str = "light"):
         """Pad all frames to the same dimensions."""
         self.logger.info("Normalizing frame sizes...")
-        bg_color = (13, 17, 23) if theme == "dark" else (255, 255, 255)
+        bg_color = (12, 16, 28) if theme == "dark" else (240, 244, 250)
 
         max_width = 0
         max_height = 0

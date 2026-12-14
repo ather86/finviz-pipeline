@@ -643,29 +643,51 @@ class BankingParser:
 
         diagram_start = self._get_diagram_start(diagram_type)
 
+        # Diagram types that do NOT support flowchart constructs (subgraph, classDef, style)
+        no_flowchart_constructs = ("er", "c4_context", "sequence")
+
         if animation_style == "slide":
-            style_rules = (
-                "2.  **Presentation Slides:** Each step is a SEPARATE focused diagram showing ONE phase "
-                "of the process (2-4 nodes max per slide for readability).\n"
-                f"3.  **Slide structure:** Each step must be a COMPLETE valid Mermaid diagram starting with `{diagram_start}`. "
-                "Use a `subgraph` with a descriptive title for the phase name.\n"
-                "4.  **Final Slide:** The last step must show the COMPLETE end-to-end flow with all nodes.\n"
-                "5.  **Styling:** Each step MUST include these classDef lines at the bottom:\n"
-                "    `classDef focus fill:#1A365D,stroke:#2B6CB0,color:#FFFFFF,stroke-width:3px`\n"
-                "    `classDef context fill:#E2E8F0,stroke:#A0AEC0,color:#2D3748,stroke-width:1px`\n"
-                "    Apply `focus` to the main nodes, `context` to peripheral nodes.\n"
-            )
+            if diagram_type in no_flowchart_constructs:
+                style_rules = (
+                    "2.  **Presentation Slides:** Each step is a SEPARATE focused diagram showing ONE phase "
+                    "of the process (2-4 entities/elements max per slide for readability).\n"
+                    f"3.  **Slide structure:** Each step must be a COMPLETE valid Mermaid diagram starting with `{diagram_start}`.\n"
+                    "4.  **Final Slide:** The last step must show the COMPLETE diagram with all elements.\n"
+                    "5.  **No flowchart constructs:** Do NOT use `subgraph`, `end`, `classDef`, `class`, or `style` "
+                    "directives — they are INVALID in this diagram type and will cause rendering errors.\n"
+                )
+            else:
+                style_rules = (
+                    "2.  **Presentation Slides:** Each step is a SEPARATE focused diagram showing ONE phase "
+                    "of the process (2-4 nodes max per slide for readability).\n"
+                    f"3.  **Slide structure:** Each step must be a COMPLETE valid Mermaid diagram starting with `{diagram_start}`. "
+                    "Use a `subgraph` with a descriptive title for the phase name.\n"
+                    "4.  **Final Slide:** The last step must show the COMPLETE end-to-end flow with all nodes.\n"
+                    "5.  **Styling:** Each step MUST include these classDef lines at the bottom:\n"
+                    "    `classDef focus fill:#1A365D,stroke:#2B6CB0,color:#FFFFFF,stroke-width:3px`\n"
+                    "    `classDef context fill:#E2E8F0,stroke:#A0AEC0,color:#2D3748,stroke-width:1px`\n"
+                    "    Apply `focus` to the main nodes, `context` to peripheral nodes.\n"
+                )
         else:
-            style_rules = (
-                "2.  **Incremental Build:** Each step must contain ALL Mermaid code from the previous step, "
-                "plus ONE new element (a node or connection).\n"
-                "3.  **Highlighting NEW element:** The NEW node added in each step MUST have a highlight "
-                "style on a separate line: `style NewNodeID fill:#F6AD55,stroke:#C05621,stroke-width:4px,color:#FFFFFF`. "
-                "Previous highlights should be REMOVED (only the latest element is highlighted).\n"
-                "4.  **Subgraphs:** Introduce subgraph blocks to group related steps. "
-                "Add a subgraph when its first node appears.\n"
-                "5.  **Last frame:** Complete diagram with all classDef classes applied, no highlight style.\n"
-            )
+            if diagram_type in no_flowchart_constructs:
+                style_rules = (
+                    "2.  **Incremental Build:** Each step must contain ALL Mermaid code from the previous step, "
+                    "plus ONE new element (entity, relationship, participant, state, etc.).\n"
+                    "3.  **No flowchart constructs:** Do NOT use `subgraph`, `end`, `classDef`, `class`, or `style` "
+                    "directives — they are INVALID in this diagram type and will cause rendering errors.\n"
+                    "4.  **Last frame:** The complete diagram with all elements and relationships.\n"
+                )
+            else:
+                style_rules = (
+                    "2.  **Incremental Build:** Each step must contain ALL Mermaid code from the previous step, "
+                    "plus ONE new element (a node or connection).\n"
+                    "3.  **Highlighting NEW element:** The NEW node added in each step MUST have a highlight "
+                    "style on a separate line: `style NewNodeID fill:#F6AD55,stroke:#C05621,stroke-width:4px,color:#FFFFFF`. "
+                    "Previous highlights should be REMOVED (only the latest element is highlighted).\n"
+                    "4.  **Subgraphs:** Introduce subgraph blocks to group related steps. "
+                    "Add a subgraph when its first node appears.\n"
+                    "5.  **Last frame:** Complete diagram with all classDef classes applied, no highlight style.\n"
+                )
 
         if diagram_type == "flowchart":
             common_rules = (
@@ -961,10 +983,39 @@ class BankingParser:
             # Fix missing activation: ->> should sometimes be ->>+
             pass
 
-        # ER diagram: fix parameterized types like DECIMAL(15,2) → decimal
+        # ER diagram: fix parameterized types and strip invalid flowchart constructs
         if diagram_type == "er":
             # Replace DECIMAL(15,2), VARCHAR(255), etc. with the base type name
-            result = re.sub(r'\b([A-Za-z]+)\([^)]*\)', lambda m: m.group(1).lower(), result)
+            # Only target type-like patterns (NOT relationship lines which use parentheses for labels)
+            result = re.sub(
+                r'(?<=\s)([A-Z][A-Za-z]+)\(\d[^)]*\)',
+                lambda m: m.group(1).lower(),
+                result
+            )
+            # Strip lines that are invalid in erDiagram: subgraph, end, classDef, class, style
+            er_lines = result.split('\n')
+            er_cleaned = []
+            for line in er_lines:
+                stripped = line.strip()
+                stripped_lower = stripped.lower()
+                # Skip subgraph/end/classDef/class/style — all invalid in erDiagram
+                if stripped_lower.startswith('subgraph '):
+                    self.logger.debug(f"Stripped invalid ER line: {stripped[:60]}")
+                    continue
+                if stripped_lower == 'end':
+                    self.logger.debug("Stripped invalid 'end' from ER diagram")
+                    continue
+                if stripped_lower.startswith('classdef '):
+                    self.logger.debug(f"Stripped invalid ER classDef: {stripped[:60]}")
+                    continue
+                if re.match(r'^class\s+\w', stripped, re.IGNORECASE):
+                    self.logger.debug(f"Stripped invalid ER class assignment: {stripped[:60]}")
+                    continue
+                if re.match(r'^style\s+\w', stripped, re.IGNORECASE):
+                    self.logger.debug(f"Stripped invalid ER style: {stripped[:60]}")
+                    continue
+                er_cleaned.append(line)
+            result = '\n'.join(er_cleaned)
 
         # C4 diagram: fix common LLM mistakes
         if diagram_type == "c4_context":

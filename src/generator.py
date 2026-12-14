@@ -40,18 +40,25 @@ class MermaidGenerator:
         src_dir = Path(__file__).parent
         if theme == "dark":
             theme_path = src_dir / "theme_dark.json"
+            css_path = src_dir / "mermaid_premium_dark.css"
             bg_color = "#0D1117"
         else:
             theme_path = src_dir / "theme.json"
+            css_path = src_dir / "mermaid_premium_light.css"
             bg_color = "white"
 
         # Fall back to light theme if dark theme file doesn't exist
         if not theme_path.exists():
             theme_path = src_dir / "theme.json"
+            css_path = src_dir / "mermaid_premium_light.css"
             bg_color = "white"
 
         cmd = ["mmdc", "-i", str(mmd_path), "-o", str(png_path),
                "-b", bg_color, "-c", str(theme_path), "-s", str(scale)]
+
+        # Inject premium CSS if available
+        if css_path.exists():
+            cmd.extend(["-C", str(css_path)])
         self.logger.debug(f"Running command: {cmd}")
 
         is_windows = sys.platform == "win32"

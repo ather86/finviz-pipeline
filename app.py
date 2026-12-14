@@ -155,7 +155,7 @@ def _render_pipeline_result(pipeline_result: dict, elapsed_time: float,
             st.divider()
             st.subheader("Full Diagram (Static)")
             st.image(png_path, caption="Complete Process Diagram",
-                     use_column_width='always')
+                     width=1200)
 
         # Display text explanation
         text_path = pipeline_result.get("text_path")
@@ -257,14 +257,14 @@ def _render_pipeline_result(pipeline_result: dict, elapsed_time: float,
         st.success(f"Pipeline finished in {elapsed_time:.1f}s!")
 
         # Display the diagram
-        st.image(png_path, caption="Generated Process Diagram", use_column_width='always')
+        st.image(png_path, caption="Generated Process Diagram", width=1200)
 
         # Display styled image if available
         styled_path = pipeline_result.get("styled_path")
         if styled_path and os.path.exists(styled_path):
             st.divider()
             st.subheader("Professional Styled Version")
-            st.image(styled_path, caption="Enhanced Visual (text-safe styling)", use_column_width='always')
+            st.image(styled_path, caption="Enhanced Visual (text-safe styling)", width=1200)
 
         # Display text explanation
         st.divider()
